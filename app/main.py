@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from app.routes import router
 
 app = FastAPI(
+    title = "Benymin ML expert",
     description='diabetes prediction',
     version='1.0.0'
 )
