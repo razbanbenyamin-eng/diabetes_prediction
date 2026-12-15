@@ -1,13 +1,12 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-class diabetesInput(BaseModel):
 
-    Pregnancies:int
-    Glucose:int
-    BloodPressure:int
-    SkinThickness:int
-    Insulin:int
-    BMI:float
-    DiabetesPedigreeFunction:float
-    Age:int
-
+class DiabetesInput(BaseModel):
+    Pregnancies: int = Field(ge=0)
+    Glucose: float = Field(ge=0)
+    BloodPressure: float = Field(ge=0)
+    SkinThickness: float = Field(ge=0)
+    Insulin: float = Field(ge=0)
+    BMI: float = Field(ge=0)
+    DiabetesPedigreeFunction: float = Field(ge=0)
+    Age: int = Field(gt=0)
