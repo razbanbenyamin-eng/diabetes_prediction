@@ -1,24 +1,33 @@
-from src.preprocess import build_preprocessor
-from src.pipeline import build_pipeline
-
-from src.train import train_model
+from config.setting import DATA_PATH, MODEL_PATH, TARGET
 from src.evaluate import evaluate_model
+from src.pipeline import build_pipeline
+from src.preprocess import build_preprocessor
+from src.train import train_model
 
+import joblib
 import pandas as pd
-import joblib 
-from keras.models import save_model
-from config.setting import(
-    DATA_PATH,TARGET
-)
 
-df = pd.read_csv(DATA_PATH)
 
-preprocessor = build_preprocessor(df,TARGET)
+def main():
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(
+            f"Dataset not found: {DATA_PATH}. Add your cleaned dataset as data/clean.csv."
+        )
 
-pipe = build_pipeline(preprocessor)
+    df = pd.read_csv(DATA_PATH)
+    if TARGET not in df.columns:
+        raise ValueError(f"Dataset must contain the target column '{TARGET}'.")
 
-model_ml , X_test , y_test = train_model(df,TARGET,pipe)
+    preprocessor = build_preprocessor(df, TARGET)
+    pipeline = build_pipeline(preprocessor)
+    model, X_test, y_test = train_model(df, TARGET, pipeline)
 
-joblib.dump(model_ml,'models/XGB_diabetes.pkl')
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(model, MODEL_PATH)
+    print(f"Model saved to: {MODEL_PATH}")
 
-evaluate_model(model_ml,X_test,y_test)
+    evaluate_model(model, X_test, y_test)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,10 +1,16 @@
-import joblib 
+from functools import lru_cache
+from pathlib import Path
 
+import joblib
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+MODEL_PATH = BASE_DIR / "models" / "XGB_diabetes.joblib"
+
+
+@lru_cache(maxsize=1)
 def load_model():
-
-    model = joblib.load('C:/Users/nader/Desktop/project/models/XGB_diabetes.pkl')
-
-    return model
-
-model = load_model()
-print(model)
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(
+            f"Trained model not found at {MODEL_PATH}. Run 'python main.py' first."
+        )
+    return joblib.load(MODEL_PATH)
